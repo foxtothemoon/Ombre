@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ombre — Modern Natural Skincare</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Babel -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.3/babel.min.js"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAFAF7',    
+            mist: '#F0EFEA',     
+            ink: '#2C352D',      
+            ash: '#7A8B7A',      
+            line: '#E2E2DC',     
+          },
+          fontFamily: {
+            cormorant: ['"Cormorant Garamond"', 'serif'],
+            jost: ['"Jost"', 'sans-serif'],
+          },
+          backgroundImage: {
+            'organic-grad': 'linear-gradient(120deg, #8A9A7B 0%, #C79A9A 52%, #C47D5E 100%)',
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    body {
+      background-color: #FAFAF7;
+      color: #2C352D;
+      font-family: 'Jost', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      position: relative;
+    }
+    .text-gradient {
+      background-image: linear-gradient(120deg, #8A9A7B 0%, #C79A9A 52%, #C47D5E 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .wordmark {
+      font-family: 'Cormorant Garamond', serif;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .btn-gradient-border {
+      position: relative;
+      background: #FFFFFF;
+      color: #16161D;
+      border: 2px solid transparent;
+      border-radius: 9999px;
+      background-clip: padding-box;
+      transition: all 0.4s ease;
+    }
+    .btn-gradient-border::before {
+      content: '';
+      position: absolute;
+      top: -2px; bottom: -2px; left: -2px; right: -2px;
+      z-index: -1;
+      border-radius: 9999px;
+      background: linear-gradient(120deg, #2EA6FF 0%, #FF3D8B 52%, #FF7A33 100%);
+      transition: opacity 0.4s ease;
+    }
+    .btn-gradient-border:hover { color: #FFFFFF; }
+    .btn-gradient-border:hover::before { opacity: 0.9; }
+    .btn-gradient-border::after {
+        content: ''; position: absolute; inset: 0; background: #FFFFFF;
+        border-radius: 9999px; z-index: -1; transition: opacity 0.4s ease;
+    }
+    .btn-gradient-border:hover::after { opacity: 0; }
+
+    .reveal-up {
+      opacity: 0; transform: translateY(25px);
+      transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .is-visible .reveal-up { opacity: 1; transform: translateY(0); }
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #F0EFEA; }
+    ::-webkit-scrollbar-thumb { background: #E2E2DC; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #7A8B7A; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+    class ErrorBoundary extends React.Component {
+      constructor(props) { super(props); this.state = { hasError: false }; }
+      componentDidCatch(error, errorInfo) { this.setState({ hasError: true }); console.error(error, errorInfo); }
+      render() {
+        if (this.state.hasError) return <div className="p-10 text-center font-jost text-ash border border-line m-10 rounded-lg bg-mist">Oops! หน้าเว็บมีปัญหาเล็กน้อย รบกวนลอง Refresh ดูนะครับ</div>;
+        return this.props.children;
+      }
+    }
+
+    // --- EXPANDED SEO DICTIONARY ---
+    const dict = {
+      en: {
+        nav: { home: "Home", about: "Ombre", products: "Products", account: "Account" },
+        hero: { tagline: "Pure botanicals, elegantly crafted.", shopBtn: "Shop the collection", storyBtn: "Our roots" },
+        trust: ["100% Organic", "Sourced in France", "Dermatologist tested", "Cruelty-free"],
+        brandStorySnippet: { title: "Rooted in nature.", body: "Ombre is born from a simple belief: your skin deserves the same purity as nature itself. Every drop is crafted in France, marrying high-performance organic botanicals with a deep respect for the earth." },
+        reviewsTitle: "Loved by all skin types",
+        reviews: [
+          { name: "Chloe M.", text: "Pur Facial Foam cleared my skin without drying it out. The tea tree scent is so grounding." },
+          { name: "Sarah L.", text: "Velours is a dream. The organic aloe feels so soothing, and hydration lasts all day." },
+          { name: "Elena R.", text: "Lueur gives me a natural glow. Knowing it's 100% pure plant oil makes me love it more." }
+        ],
+        newsletter: { title: "Join our ecosystem", desc: "Subscribe for 10% off your first order and insights on botanical skincare.", placeholder: "Your email address", btn: "Subscribe", success: "Thank you for joining us." },
+        
+        about: { 
+          subHero: "Our Journey: French Organic Skincare Crafted by Nature.",
+          heroDesc: "Discover the origins of Ombre, where pure botanicals meet dermatological science to create luxurious, eco-friendly skincare for all skin types.",
+          
+          genesisTitle: "The Genesis of Purity",
+          genesisBody: "Ombre was born in a small laboratory in Provence, driven by a singular vision: to formulate a skincare line as pure, resilient, and dynamic as the earth itself. Frustrated by modern products filled with harsh synthetics that strip the skin's natural barrier, we sought to return to the roots of natural beauty. We believe that true luxury lies in simplicity and transparency.",
+          
+          meaningTitle: "The Essence of Ombre",
+          meaningBody: "In French, 'Ombre' evokes a soft gradient—like a vivid sky shifting gracefully through blue, pink, and orange at dusk. We believe skincare should be an equally gentle, restorative transition for your skin. No aggressive reactions, no redness. Just a seamless harmony with your body's natural ecosystem, revealing a healthy, radiant complexion.",
+          
+          sourcedTitle: "Ethically Sourced in France",
+          sourcedBody: "We traverse the diverse, nutrient-rich landscapes of France to handpick our powerful botanicals. From the antioxidant-rich grapeseeds of Bordeaux to the calming, aromatic lavender fields of Provence, and the mineral-dense Alpine spring water. Every natural ingredient is ethically and sustainably harvested in close partnership with local organic farmers.",
+          
+          pillarsTitle: "Our Foundational Pillars",
+          pillars: [
+            { icon: 'leaf', colorBg: '#E8F5E9', colorText: '#00E676', title: "100% Organic & Vegan", text: "Zero parabens, zero silicones, and absolutely no animal testing. Just 100% natural, active botanicals." },
+            { icon: 'shield', colorBg: '#E1F5FE', colorText: '#00BFFF', title: "Dermatologist Tested", text: "Rigorously tested and formulated to soothe even the most sensitive skin, ensuring safety and efficacy for all ages." },
+            { icon: 'eye', colorBg: '#FFF3E0', colorText: '#FF6D00', title: "Radical Transparency", text: "Full ingredient lists, completely unhidden. What you see on our label is exactly what goes onto your skin." },
+            { icon: 'earth', colorBg: '#FCE4EC', colorText: '#C79A9A', title: "Eco-Conscious Focus", text: "From recyclable frosted glass to biodegradable shipping boxes, we deeply respect the earth that provides for us." }
+          ]
+        },
+
+        productsTitle: "Botanical Collection",
+        bundle: { title: "The Ombre Ritual", desc: "Experience the complete harmony of nature. Includes Lueur, Velours, and Pur.", price: "€89", regPrice: "€101", btn: "Add Ritual to Cart" },
+        cart: { title: "Your Cart", empty: "Your cart is naturally empty.", subtotal: "Subtotal", shipping: "Shipping", free: "Complimentary", calculated: "Calculated at checkout", checkoutBtn: "Proceed to Checkout", freeShipProgress: (amount) => `You are €${amount} away from complimentary shipping.`, freeShipAchieved: "You have unlocked complimentary shipping." },
+        checkout: { title: "Secure Checkout", info: "Contact Information", shipping: "Shipping Address", payment: "Payment Method", placeOrder: "Place Order", fname: "First Name", lname: "Last Name", email: "Email", phone: "Phone", address: "Street Address", city: "City", zip: "Postal Code", card: "Credit Card", paypal: "PayPal", cod: "Cash on Delivery", successTitle: "Thank you for your order.", successBody: "Your botanical ritual will be with you shortly. A confirmation email has been sent.", backHome: "Return to Home" },
+        account: { login: "Log In", signup: "Sign Up", email: "Email", pass: "Password", welcome: "Welcome back,", logout: "Log out", noOrders: "You haven't placed any orders yet." },
+        footer: { shop: "Shop", brand: "Brand", help: "Help", faq: "FAQ", contact: "Contact", shipping: "Shipping & Returns", terms: "Terms of Service" },
+        action: { add: "Add to cart", out: "Out of stock" },
+        toast: { added: "added to your ritual.", login: "Logged in successfully." }
+      },
+      fr: {
+        nav: { home: "Accueil", about: "Ombre", products: "Produits", account: "Compte" },
+        hero: { tagline: "L'élégance botanique pure.", shopBtn: "Découvrir la collection", storyBtn: "Nos racines" },
+        trust: ["100% Biologique", "Cultivé en France", "Testé dermatologiquement", "Sans cruauté"],
+        brandStorySnippet: { title: "Ancré dans la nature.", body: "Ombre est né d'une conviction simple : votre peau mérite la même pureté que la nature. Chaque goutte est élaborée en France, alliant des extraits botaniques à un profond respect de la terre." },
+        reviewsTitle: "Aimé par tous les types de peau",
+        reviews: [
+          { name: "Chloe M.", text: "La mousse Pur a purifié ma peau sans l'assécher. L'odeur d'arbre à thé est apaisante." },
+          { name: "Sarah L.", text: "Velours est un rêve. L'aloe vera bio est si doux, et l'hydratation dure toute la journée." },
+          { name: "Elena R.", text: "Lueur me donne un éclat naturel. Savoir que c'est de l'huile végétale pure me rassure." }
+        ],
+        newsletter: { title: "Rejoignez notre écosystème", desc: "Inscrivez-vous pour 10% de réduction et des conseils sur les soins botaniques.", placeholder: "Votre e-mail", btn: "S'inscrire", success: "Merci de nous avoir rejoints." },
+        
+        about: { 
+          subHero: "Notre Voyage : Soins Bio Français Créés par la Nature.",
+          heroDesc: "Découvrez les origines d'Ombre, où les plantes pures rencontrent la science dermatologique pour créer des soins luxueux et écologiques pour tous les types de peau.",
+          
+          genesisTitle: "La Genèse de la Pureté",
+          genesisBody: "Ombre est né dans un petit laboratoire en Provence, animé par une vision singulière : formuler une gamme de soins aussi pure, résiliente et dynamique que la terre elle-même. Frustrés par les produits modernes remplis de produits synthétiques agressifs qui détruisent la barrière naturelle de la peau, nous avons cherché à revenir aux racines de la beauté naturelle. Nous pensons que le vrai luxe réside dans la simplicité et la transparence.",
+          
+          meaningTitle: "L'Essence d'Ombre",
+          meaningBody: "En français, 'Ombre' évoque un doux dégradé, comme un ciel vif qui passe gracieusement au bleu, au rose et à l'orange au crépuscule. Nous pensons que les soins de la peau doivent être une transition tout aussi douce et réparatrice pour votre peau. Aucune réaction agressive, aucune rougeur. Juste une harmonie parfaite avec l'écosystème naturel de votre corps, révélant un teint sain et radieux.",
+          
+          sourcedTitle: "Sourcé Éthiquement en France",
+          sourcedBody: "Nous parcourons les paysages diversifiés et riches en nutriments de la France pour cueillir à la main nos puissantes plantes. Des pépins de raisin riches en antioxydants de Bordeaux aux champs de lavande apaisants et aromatiques de Provence, en passant par l'eau de source alpine dense en minéraux. Chaque ingrédient naturel est récolté de manière éthique et durable en étroite collaboration avec des agriculteurs biologiques locaux.",
+          
+          pillarsTitle: "Nos Piliers Fondamentaux",
+          pillars: [
+            { icon: 'leaf', colorBg: '#E8F5E9', colorText: '#00E676', title: "100% Bio & Vegan", text: "Zéro parabène, zéro silicone et absolument aucun test sur les animaux. Uniquement des plantes actives 100% naturelles." },
+            { icon: 'shield', colorBg: '#E1F5FE', colorText: '#00BFFF', title: "Testé Dermatologiquement", text: "Rigoureusement testé et formulé pour apaiser même les peaux les plus sensibles, garantissant sécurité et efficacité pour tous les âges." },
+            { icon: 'eye', colorBg: '#FFF3E0', colorText: '#FF6D00', title: "Transparence Radicale", text: "Listes d'ingrédients complètes, rien n'est caché. Ce que vous voyez sur notre étiquette est exactement ce qui va sur votre peau." },
+            { icon: 'earth', colorBg: '#FCE4EC', colorText: '#C79A9A', title: "Concentration Éco-responsable", text: "Du verre dépoli recyclable aux boîtes d'expédition biodégradables, nous respectons profondément la terre qui subvient à nos besoins." }
+          ]
+        },
+
+        productsTitle: "Collection Botanique",
+        bundle: { title: "Le Rituel Ombre", desc: "Découvrez l'harmonie complète de la nature. Comprend Lueur, Velours et Pur.", price: "89 €", regPrice: "101 €", btn: "Ajouter le Rituel au panier" },
+        cart: { title: "Votre Panier", empty: "Votre panier est naturellement vide.", subtotal: "Sous-total", shipping: "Livraison", free: "Offerte", calculated: "Calculée au paiement", checkoutBtn: "Passer la commande", freeShipProgress: (amount) => `Il vous manque ${amount} € pour la livraison offerte.`, freeShipAchieved: "Vous bénéficiez de la livraison offerte." },
+        checkout: { title: "Paiement Sécurisé", info: "Coordonnées", shipping: "Adresse de livraison", payment: "Méthode de paiement", placeOrder: "Confirmer la commande", fname: "Prénom", lname: "Nom", email: "E-mail", phone: "Téléphone", address: "Adresse", city: "Ville", zip: "Code postal", card: "Carte Bancaire", paypal: "PayPal", cod: "À la livraison", successTitle: "Merci pour votre commande.", successBody: "Votre rituel botanique arrivera bientôt. Un e-mail a été envoyé.", backHome: "Retour à l'accueil" },
+        account: { login: "Connexion", signup: "S'inscrire", email: "E-mail", pass: "Mot de passe", welcome: "Bon retour,", logout: "Se déconnecter", noOrders: "Vous n'avez pas encore de commande." },
+        footer: { shop: "Boutique", brand: "Marque", help: "Aide", faq: "FAQ", contact: "Contact", shipping: "Livraison & Retours", terms: "Conditions" },
+        action: { add: "Ajouter au panier", out: "Épuisé" },
+        toast: { added: "ajouté à votre rituel.", login: "Connexion réussie." }
+      }
+    };
+
+    const rawProducts = [
+      {
+        id: 'lueur', price: 34, size: '100 ml', 
+        btnColor: '#FF6D00', 
+        en: { name: 'Lueur — Radiance Body Oil', tagline: 'Skin that glows from within', desc: 'A fast-absorbing organic body oil that leaves skin luminous. Enriched with botanical extracts to deeply nourish.', ingredients: 'Organic grapeseed oil, Provence lavender, sweet almond oil, vitamin E. For all skin types.' },
+        fr: { name: 'Lueur — Huile Sublimante', tagline: 'Une peau qui rayonne de l\'intérieur', desc: 'Une huile corporelle bio à absorption rapide qui laisse la peau lumineuse. Enrichie d\'extraits botaniques pour nourrir en profondeur.', ingredients: 'Huile de pépins de raisin bio, lavande de Provence, huile d\'amande douce, vitamine E.' },
+        imageUrl: "./oil.png"
+      },
+      {
+        id: 'velours', price: 39, size: '300 ml', 
+        btnColor: '#00BFFF', 
+        en: { name: 'Velours — Soft Day Moisturizer', tagline: 'A touch as soft as a petal', desc: 'A light, fast-absorbing organic cream delivering deep hydration. Formulated with pure aloe to soothe sensitive skin.', ingredients: 'Organic aloe vera juice, chamomile extract, Alpine spring water, shea butter.' },
+        fr: { name: 'Velours — Crème Hydratante', tagline: 'Une caresse douce comme un pétale', desc: 'Une crème bio légère qui offre une hydratation profonde. Formulée avec de l\'aloe vera pur pour apaiser les peaux sensibles.', ingredients: 'Jus d\'aloe vera bio, extrait de camomille, eau des Alpes, beurre de karité.' },
+        imageUrl: "./mois.png"
+      },
+      {
+        id: 'pur', price: 28, size: '300 ml', 
+        btnColor: '#00E676', 
+        en: { name: 'Pur — Facial Foam', tagline: 'A fresh botanical start', desc: 'A gentle, foaming organic wash that removes impurities without stripping moisture, powered by natural tea tree oil.', ingredients: 'Organic tea tree oil, aloe vera extract, willow bark, plant-based glycerin.' },
+        fr: { name: 'Pur — Mousse Nettoyante', tagline: 'Un départ botanique frais', desc: 'Une mousse bio douce qui élimine les impuretés sans dessécher, propulsée par l\'huile d\'arbre à thé naturelle.', ingredients: 'Huile d\'arbre à thé bio, extrait d\'aloe vera, écorce de saule, glycérine.' },
+        imageUrl: "./clean.png"
+      }
+    ];
+
+    const getProduct = (id) => {
+      if (id === 'bundle') return { id: 'bundle', price: 89, isBundle: true };
+      return rawProducts.find(p => p.id === id);
+    };
+
+    // --- ICONS ---
+    const IconCart = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>;
+    const IconUser = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>;
+    const IconMenu = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>;
+    const IconClose = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>;
+
+    // --- NEW PILLAR ICONS ---
+    const PillarIcon = ({ type, color }) => {
+      if(type === 'leaf') return <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>;
+      if(type === 'shield') return <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>;
+      if(type === 'eye') return <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>;
+      if(type === 'earth') return <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>;
+      return null;
+    };
+
+    const Button = ({ onClick, children, variant = 'primary', className = '', type = "button", customBg }) => {
+      const base = "px-8 py-3.5 rounded-full font-medium tracking-wide focus:outline-none transition-all duration-300 shadow-sm relative z-20";
+      
+      if (customBg) {
+        return (
+          <button type={type} onClick={onClick} className={`${base} ${className} hover:-translate-y-1 hover:shadow-md`} style={{ backgroundColor: customBg, color: '#FAFAF7' }}>
+            {children}
+          </button>
+        );
+      }
+      const variants = {
+        primary: "bg-ink text-paper hover:-translate-y-1 hover:shadow-md",
+        secondary: "bg-transparent text-ink border border-ash/40 hover:border-ink hover:bg-mist/50",
+      };
+      return <button type={type} onClick={onClick} className={`${base} ${variants[variant] || variants.primary} ${className}`}>{children}</button>;
+    };
+
+    const FallbackImage = ({ id }) => <div className="w-full h-full bg-mist rounded-lg flex items-center justify-center font-jost text-xs uppercase tracking-widest text-ash">OMBRE {id}</div>;
+
+    const ProductImage = ({ product }) => {
+      const [imgError, setImgError] = useState(false);
+      useEffect(() => { setImgError(false); }, [product.imageUrl]);
+      if (imgError) return <FallbackImage id={product.id} />;
+      return <img src={product.imageUrl} alt={product.id} onError={() => setImgError(true)} className="w-full h-full object-cover rounded-xl shadow-sm mix-blend-multiply transition-transform duration-1000 hover:scale-105"/>;
+    };
+
+    const ScrollReveal = ({ children, delay = "" }) => {
+      const ref = useRef();
+      const [isVisible, setIsVisible] = useState(false);
+      useEffect(() => {
+        const observer = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) { setIsVisible(true); observer.unobserve(ref.current); }
+        }, { threshold: 0.1 });
+        if (ref.current) observer.observe(ref.current);
+        return () => { if (ref.current) observer.unobserve(ref.current); };
+      }, []);
+      return <div ref={ref} className={`${isVisible ? 'is-visible' : ''} ${delay}`}>{children}</div>;
+    };
+
+    const HeroOrganicParticles = () => {
+      const [scrollY, setScrollY] = useState(0);
+      useEffect(() => {
+        const handleScroll = () => requestAnimationFrame(() => setScrollY(window.scrollY));
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        return () => window.removeEventListener('scroll', handleScroll);
+      }, []);
+
+      const particles = useMemo(() => {
+        const arr = [];
+        const types = ['water', 'leaf', 'flower'];
+        for(let i=0; i<25; i++) {
+          arr.push({
+            id: i, type: types[i % 3], left: 5 + Math.random() * 90, top: Math.random() * 100,  
+            size: 30 + Math.random() * 50, speed: 0.15 + Math.random() * 0.5, rotate: Math.random() * 360, opacity: 0.6 + Math.random() * 0.3 
+          });
+        }
+        return arr;
+      }, []);
+
+      const renderSvg = (type) => {
+        if(type === 'water') return <svg viewBox="0 0 24 24" fill="#89CFF0" xmlns="http://www.w3.org/2000/svg" style={{transform: 'rotate(-15deg)'}}><path d="M12 2.586C12 2.586 5.5 10.326 5.5 15.845C5.5 19.987 8.858 23.345 13 23.345C17.142 23.345 20.5 19.987 20.5 15.845C20.5 10.326 12 2.586 12 2.586Z"/></svg>;
+        if(type === 'leaf') return <svg viewBox="0 0 24 24" fill="#A7D3A6" xmlns="http://www.w3.org/2000/svg"><path d="M21 3C21 3 19.004 2.984 16.531 4.156C13.568 5.556 10.134 8.96 8.232 12.502C6.309 16.082 5.263 19.866 5.15 20.841C5.112 21.167 5.373 21.436 5.701 21.41C6.679 21.33 10.48 20.333 14.085 18.444C17.65 16.576 21.094 13.175 22.289 10.209C23.468 7.287 21 3 21 3Z"/></svg>;
+        if(type === 'flower') return <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="7" r="5" fill="#FFB6C1"/><circle cx="12" cy="17" r="5" fill="#FFB6C1"/><circle cx="7" cy="12" r="5" fill="#FFB6C1"/><circle cx="17" cy="12" r="5" fill="#FFB6C1"/><circle cx="12" cy="12" r="3.5" fill="#FFD700"/></svg>;
+      };
+
+      return (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
+          {particles.map(p => (
+            <div key={p.id} className="absolute transition-transform duration-75 ease-out" style={{ left: `${p.left}%`, top: `${p.top}%`, width: `${p.size}px`, height: `${p.size}px`, opacity: p.opacity, transform: `translateY(-${scrollY * p.speed}px) rotate(${p.rotate + (scrollY * 0.05)}deg)` }}>
+              {renderSvg(p.type)}
+            </div>
+          ))}
+        </div>
+      );
+    };
+
+    const App = () => {
+      const [lang, setLang] = useState('en');
+      const [view, setView] = useState('home');
+      const [cart, setCart] = useState([]);
+      const [isCartOpen, setIsCartOpen] = useState(false);
+      const [toast, setToast] = useState(null);
+      const [user, setUser] = useState(null);
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [isLoginView, setIsLoginView] = useState(true);
+      const [emailInput, setEmailInput] = useState('');
+
+      const t = dict[lang];
+
+      const addToCart = (id, name = '') => {
+        setCart(prev => {
+          const existing = prev.find(item => item.id === id);
+          if (existing) return prev.map(item => item.id === id ? { ...item, qty: item.qty + 1 } : item);
+          return [...prev, { id, qty: 1 }];
+        });
+        setIsCartOpen(true);
+        showToast(`${name} ${t.toast.added}`);
+      };
+
+      const updateQty = (id, delta) => setCart(prev => prev.map(item => item.id === id ? (item.qty + delta > 0 ? { ...item, qty: item.qty + delta } : null) : item).filter(Boolean));
+      const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(null), 3000); };
+      const cartTotal = useMemo(() => cart.reduce((total, item) => total + (getProduct(item.id)?.price || 0) * item.qty, 0), [cart]);
+      const cartCount = cart.reduce((acc, item) => acc + item.qty, 0);
+      const navigate = (page) => { setView(page); window.scrollTo(0, 0); setIsCartOpen(false); setMobileMenuOpen(false); };
+
+      const renderNav = () => (
+        <header className="sticky top-0 z-50 bg-paper/80 backdrop-blur-md border-b border-line">
+          <div className="max-w-7xl mx-auto px-6 h-24 flex items-center justify-between relative">
+            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="p-2 -ml-2 text-ink md:hidden absolute left-6"><IconMenu /></button>
+            <nav className="hidden md:flex items-center gap-10 text-xs tracking-widest uppercase font-medium text-ink/70">
+              {['home', 'about', 'products'].map(page => <button key={page} onClick={() => navigate(page)} className={`hover:text-ink transition-colors ${view===page?'text-ink border-b border-ink/30 pb-1':''}`}>{t.nav[page]}</button>)}
+            </nav>
+            <div className="absolute left-1/2 -translate-x-1/2 cursor-pointer" onClick={() => navigate('home')}><h1 className="wordmark text-4xl text-ink">Ombre</h1></div>
+            <div className="flex items-center gap-8">
+              <div className="flex items-center gap-2 text-xs font-medium text-ink/50">
+                {['en', 'fr'].map(l => <button key={l} onClick={() => setLang(l)} className={`transition-colors ${lang === l ? 'text-ink font-semibold' : 'hover:text-ink'}`}>{l.toUpperCase()}</button>)}
+              </div>
+              <button onClick={() => navigate('account')} className="text-ink/80 hover:text-ink hidden sm:block transition-colors"><IconUser /></button>
+              <button onClick={() => setIsCartOpen(true)} className="relative text-ink/80 hover:text-ink transition-colors"><IconCart />{cartCount > 0 && <span className="absolute -top-1 -right-2 bg-ash text-paper text-[10px] w-4 h-4 flex items-center justify-center rounded-full">{cartCount}</span>}</button>
+            </div>
+          </div>
+          {mobileMenuOpen && (
+            <div className="md:hidden absolute top-24 left-0 w-full bg-paper border-b border-line p-6 flex flex-col gap-6 text-sm uppercase tracking-widest shadow-xl">
+              {['home', 'about', 'products', 'account'].map(page => <button key={page} onClick={() => navigate(page)} className="text-left text-ink/70 hover:text-ink">{t.nav[page]}</button>)}
+            </div>
+          )}
+        </header>
+      );
+
+      const renderCartDrawer = () => {
+        if (!isCartOpen) return null;
+        const progress = Math.max(0, 60 - cartTotal), percent = Math.min(100, (cartTotal / 60) * 100);
+        return (
+          <>
+            <div className="fixed inset-0 bg-ink/20 backdrop-blur-sm z-50" onClick={() => setIsCartOpen(false)}></div>
+            <div className="fixed top-0 right-0 h-full w-full max-w-md bg-paper z-50 shadow-2xl flex flex-col border-l border-line fade-in">
+              <div className="p-8 border-b border-line flex items-center justify-between"><h2 className="font-cormorant text-3xl text-ink">{t.cart.title} <span className="text-ash/60 text-xl">({cartCount})</span></h2><button onClick={() => setIsCartOpen(false)} className="p-2 text-ash hover:text-ink"><IconClose /></button></div>
+              <div className="flex-grow overflow-y-auto p-8 space-y-8">
+                {cart.length === 0 ? <p className="text-ash font-light italic text-lg">{t.cart.empty}</p> : (
+                  <>
+                    <div className="bg-mist/50 p-5 rounded-xl border border-line/50"><p className="mb-3 text-ink/80 text-xs uppercase tracking-widest">{progress > 0 ? t.cart.freeShipProgress(progress) : t.cart.freeShipAchieved}</p><div className="w-full h-1 bg-line rounded-full overflow-hidden"><div className="h-full bg-ash transition-all duration-500" style={{ width: `${percent}%` }}></div></div></div>
+                    {cart.map(item => { 
+                      const prod = getProduct(item.id); 
+                      if (!prod) return null; 
+                      const title = prod.isBundle ? t.bundle.title : prod[lang].name.split('—')[0].trim(); 
+                      return (
+                        <div key={item.id} className="flex gap-6">
+                          <div className="w-20 h-24 bg-mist rounded-lg overflow-hidden flex-shrink-0 border border-line/30 p-2">
+                            {!prod.isBundle ? <ProductImage product={prod} /> : <div className="w-full h-full bg-organic-grad opacity-40 rounded"></div>}
+                          </div>
+                          <div className="flex-grow flex flex-col justify-between py-1">
+                            <div className="flex justify-between items-start">
+                              <h3 className="font-medium text-ink leading-tight text-lg">{title}</h3>
+                              <p className="text-ink ml-4 font-medium">€{prod.price * item.qty}</p>
+                            </div>
+                            <div className="flex items-center gap-4 border border-line/70 rounded-full w-fit px-3 py-1">
+                              <button onClick={() => updateQty(item.id, -1)} className="text-ash hover:text-ink px-1">&minus;</button>
+                              <span className="text-sm w-4 text-center text-ink">{item.qty}</span>
+                              <button onClick={() => updateQty(item.id, 1)} className="text-ash hover:text-ink px-1">+</button>
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </>
+                )}
+              </div>
+              {cart.length > 0 && <div className="p-8 border-t border-line bg-mist/30"><div className="flex justify-between mb-3 text-ink/80"><span>{t.cart.subtotal}</span><span className="font-medium text-ink">€{cartTotal}</span></div><div className="flex justify-between mb-8 text-ash text-sm"><span>{t.cart.shipping}</span><span>{progress === 0 ? t.cart.free : t.cart.calculated}</span></div><Button className="w-full" onClick={() => navigate('checkout')}>{t.cart.checkoutBtn} — €{cartTotal}</Button></div>}
+            </div>
+          </>
+        );
+      };
+
+      const renderHome = () => (
+        <div className="pb-32 relative">
+          <section className="relative min-h-[90vh] flex flex-col items-center justify-center text-center overflow-hidden">
+            <HeroOrganicParticles />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-organic-grad rounded-full blur-[150px] opacity-10 pointer-events-none"></div>
+            <div className="relative z-10 px-6 mt-[-10vh]">
+              <ScrollReveal><h1 className="wordmark text-7xl md:text-9xl text-ink mb-6 reveal-up drop-shadow-sm">Ombre</h1></ScrollReveal>
+              <ScrollReveal delay="delay-1"><p className="font-cormorant text-3xl md:text-5xl text-ash mb-12 italic max-w-xl mx-auto reveal-up drop-shadow-sm">{t.hero.tagline}</p></ScrollReveal>
+              <ScrollReveal delay="delay-2">
+                <div className="flex gap-4 flex-col sm:flex-row justify-center reveal-up">
+                  <Button onClick={() => navigate('products')}>{t.hero.shopBtn}</Button>
+                  <Button variant="secondary" onClick={() => navigate('about')}>{t.hero.storyBtn}</Button>
+                </div>
+              </ScrollReveal>
+            </div>
+          </section>
+          
+          <div className="border-y border-line py-8 bg-paper/90 backdrop-blur-md relative z-10 sticky top-24">
+            <div className="max-w-7xl mx-auto px-6 flex flex-wrap justify-center gap-8 md:gap-24 text-xs uppercase tracking-widest text-ash/80 font-medium">
+              {t.trust.map((item, i) => <ScrollReveal key={i} delay={`delay-${(i % 4) + 1}`}><span className="flex items-center gap-3 reveal-up"><span className="w-1 h-1 rounded-full bg-ash/40"></span>{item}</span></ScrollReveal>)}
+            </div>
+          </div>
+
+          <section className="max-w-7xl mx-auto px-6 py-40 relative z-10 bg-paper">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-20">
+              {rawProducts.map((p, i) => (
+                <ScrollReveal key={p.id} delay={`delay-${(i % 3) + 1}`}>
+                  <div className="group flex flex-col items-center text-center reveal-up">
+                    <div className="w-full aspect-[4/5] mb-10 overflow-hidden rounded-2xl bg-mist border border-line/40 p-6 cursor-pointer" onClick={() => navigate('products')}><ProductImage product={p} /></div>
+                    <h3 className="font-cormorant text-4xl mb-2 text-ink">{p[lang].name.split('—')[0].trim()}</h3>
+                    <p className="text-ash text-xs mb-6 tracking-widest uppercase">{p[lang].name.split('—')[1].trim()}</p>
+                    <p className="text-ink mb-8 text-lg font-medium">€{p.price}</p>
+                    <Button customBg={p.btnColor} className="w-full md:w-auto opacity-90 group-hover:opacity-100" onClick={() => addToCart(p.id, p[lang].name.split('—')[0].trim())}>{t.action.add}</Button>
+                  </div>
+                </ScrollReveal>
+              ))}
+            </div>
+          </section>
+
+          <ScrollReveal>
+            <section className="py-40 px-6 text-center reveal-up relative z-10 bg-paper">
+              <div className="max-w-3xl mx-auto bg-mist/60 border border-line rounded-3xl p-16 md:p-24 backdrop-blur-md">
+                <h2 className="font-cormorant text-5xl md:text-6xl mb-10 text-ink">{t.brandStorySnippet.title}</h2>
+                <p className="text-xl text-ink/70 leading-relaxed mb-12 font-light">{t.brandStorySnippet.body}</p>
+                <Button onClick={() => navigate('about')} variant="secondary">{t.hero.storyBtn}</Button>
+              </div>
+            </section>
+          </ScrollReveal>
+        </div>
+      );
+
+      const renderAbout = () => (
+        <div className="pb-32 relative z-10 bg-paper">
+          <section className="pt-32 pb-24 px-6 text-center max-w-4xl mx-auto">
+            <ScrollReveal><p className="text-xs tracking-widest uppercase text-ash mb-8 reveal-up font-medium">Ombre Botanicals</p></ScrollReveal>
+            <ScrollReveal delay="delay-1"><h1 className="font-cormorant text-5xl md:text-7xl leading-tight mb-8 reveal-up text-ink">{t.about.subHero}</h1></ScrollReveal>
+            <ScrollReveal delay="delay-2"><p className="text-lg md:text-xl text-ink/60 font-light max-w-2xl mx-auto reveal-up">{t.about.heroDesc}</p></ScrollReveal>
+          </section>
+
+          <section className="max-w-7xl mx-auto px-6 py-24 grid grid-cols-1 md:grid-cols-2 gap-20 items-center">
+            <ScrollReveal>
+                <div className="aspect-[4/3] bg-organic-grad opacity-80 rounded-[3rem] flex items-center justify-center p-12 reveal-up relative overflow-hidden mix-blend-multiply">
+                    <div className="absolute inset-0 bg-paper/30 backdrop-blur-sm"></div>
+                    <h2 className="wordmark text-6xl text-paper relative z-10 shadow-sm">Ombre</h2>
+                </div>
+            </ScrollReveal>
+            <ScrollReveal delay="delay-1">
+                <div className="reveal-up">
+                    <h2 className="font-cormorant text-5xl mb-8 text-ink">{t.about.genesisTitle}</h2>
+                    <p className="text-lg md:text-xl text-ink/70 leading-relaxed font-light">{t.about.genesisBody}</p>
+                </div>
+            </ScrollReveal>
+          </section>
+
+          <section className="py-32 my-16 bg-mist/40 border-y border-line/60 relative overflow-hidden">
+             <div className="absolute -top-40 -right-40 w-96 h-96 bg-pink/10 rounded-full blur-3xl pointer-events-none"></div>
+             <div className="max-w-4xl mx-auto px-6 text-center relative z-10">
+               <ScrollReveal>
+                 <h2 className="font-cormorant text-5xl md:text-6xl mb-10 text-ink reveal-up">{t.about.meaningTitle}</h2>
+                 <p className="text-xl md:text-2xl text-ink/70 leading-relaxed font-light italic reveal-up">"{t.about.meaningBody}"</p>
+               </ScrollReveal>
+             </div>
+          </section>
+
+          <section className="max-w-7xl mx-auto px-6 py-24">
+             <ScrollReveal>
+               <div className="text-center max-w-3xl mx-auto mb-24 reveal-up">
+                 <h2 className="font-cormorant text-5xl mb-6 text-ink">{t.about.sourcedTitle}</h2>
+                 <p className="text-lg text-ash leading-relaxed font-light">{t.about.sourcedBody}</p>
+               </div>
+             </ScrollReveal>
+
+             <div className="text-center mb-16"><h3 className="text-sm tracking-widest uppercase text-ash font-medium">{t.about.pillarsTitle}</h3></div>
+             
+             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+               {t.about.pillars.map((p, i) => (
+                 <ScrollReveal key={i} delay={`delay-${(i % 4) + 1}`}>
+                    <div className="p-10 rounded-3xl text-center reveal-up pillar-card border border-line/30 h-full flex flex-col items-center transition-all duration-300" style={{backgroundColor: p.colorBg}}>
+                        <div className="w-14 h-14 rounded-full bg-paper flex items-center justify-center mb-8 shadow-sm">
+                           <PillarIcon type={p.icon} color={p.colorText} />
+                        </div>
+                        <h3 className="font-medium text-lg uppercase tracking-wider mb-4 text-ink">{p.title}</h3>
+                        <p className="text-ink/60 font-light leading-relaxed text-sm">{p.text}</p>
+                    </div>
+                 </ScrollReveal>
+               ))}
+             </div>
+          </section>
+        </div>
+      );
+
+      const renderProducts = () => (
+        <div className="pb-32 relative z-10 bg-paper">
+          <section className="pt-32 pb-24 px-6 text-center"><ScrollReveal><h1 className="font-cormorant text-6xl md:text-7xl reveal-up text-ink">{t.productsTitle}</h1></ScrollReveal></section>
+          <div className="max-w-7xl mx-auto px-6 flex flex-col gap-40">
+            {rawProducts.map((p, idx) => (
+              <ScrollReveal key={p.id}>
+                  <div className={`flex flex-col ${idx % 2 !== 0 ? 'md:flex-row-reverse' : 'md:flex-row'} gap-20 items-center reveal-up bg-paper p-8 md:p-16 rounded-[2.5rem] border border-line/40 shadow-xl shadow-ink/5`}>
+                    <div className="w-full md:w-1/2 aspect-[4/5] bg-mist/50 rounded-3xl overflow-hidden p-8"><ProductImage product={p} /></div>
+                    <div className="w-full md:w-1/2">
+                      <div className="flex items-center gap-3 mb-8"><span className="w-2 h-2 rounded-full" style={{backgroundColor: p.btnColor}}></span><span className="text-xs uppercase tracking-widest text-ash font-medium">{p.size}</span></div>
+                      <h2 className="font-cormorant text-5xl md:text-6xl mb-4 text-ink">{p[lang].name.split('—')[0].trim()}</h2>
+                      <h3 className="text-2xl text-ash/80 font-light mb-10 italic">{p[lang].tagline}</h3>
+                      <p className="text-lg leading-relaxed mb-10 text-ink/70 font-light">{p[lang].desc}</p>
+                      <div className="bg-mist/30 p-6 rounded-xl mb-10 border border-line/50 text-sm text-ink/60 leading-relaxed"><strong className="text-ink font-medium uppercase tracking-wider text-xs mr-2">Ingredients:</strong> {p[lang].ingredients}</div>
+                      <div className="flex items-center gap-10">
+                        <span className="text-3xl font-medium text-ink">€{p.price}</span>
+                        <Button customBg={p.btnColor} onClick={() => addToCart(p.id, p[lang].name.split('—')[0].trim())}>{t.action.add}</Button>
+                      </div>
+                    </div>
+                  </div>
+              </ScrollReveal>
+            ))}
+
+            {/* UPDATED: BUNDLE PROMOTION SECTION */}
+            <ScrollReveal>
+                <div className="mt-16 relative rounded-[3rem] overflow-hidden shadow-2xl p-12 md:p-24 text-center flex flex-col items-center reveal-up" style={{ backgroundColor: '#00BFFF' }}>
+                    <div className="absolute inset-0 bg-white opacity-20 blur-[100px] pointer-events-none"></div>
+                    <h2 className="font-cormorant text-5xl md:text-6xl mb-6 relative z-10 text-white">{t.bundle.title}</h2>
+                    <p className="text-white/90 text-lg md:text-xl max-w-2xl mb-12 relative z-10 font-light">{t.bundle.desc}</p>
+                    <div className="flex gap-6 items-center mb-12 relative z-10">
+                        <span className="text-white/70 line-through text-xl">{t.bundle.regPrice}</span>
+                        <span className="text-4xl font-medium text-white">{t.bundle.price}</span>
+                    </div>
+                    {/* ขาวฟ้า (Invert) */}
+                    <button onClick={() => addToCart('bundle', t.bundle.title)} className="relative z-20 bg-paper px-10 py-4 rounded-full font-semibold tracking-wide transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-xl focus:outline-none" style={{ color: '#00BFFF' }}>
+                        {t.bundle.btn}
+                    </button>
+                </div>
+            </ScrollReveal>
+          </div>
+        </div>
+      );
+
+      const renderCheckout = () => {
+        if (view === 'success') return (
+          <div className="min-h-[70vh] flex flex-col items-center justify-center px-6 text-center fade-in relative z-10 bg-paper">
+            <div className="w-24 h-24 bg-mist rounded-full flex items-center justify-center mb-8 border border-line"><svg className="w-10 h-10 text-ash" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M5 13l4 4L19 7"></path></svg></div>
+            <h1 className="font-cormorant text-5xl mb-6 text-ink">{t.checkout.successTitle}</h1>
+            <p className="text-ash text-lg mb-10 max-w-md">{t.checkout.successBody}</p>
+            <Button onClick={() => { setCart([]); navigate('home'); }}>{t.checkout.backHome}</Button>
+          </div>
+        );
+        return (
+          <div className="max-w-6xl mx-auto px-6 py-24 grid grid-cols-1 lg:grid-cols-12 gap-16 fade-in relative z-10 bg-paper">
+            <div className="lg:col-span-7 space-y-12">
+              <div><h1 className="font-cormorant text-4xl mb-8 text-ink">{t.checkout.title}</h1><h2 className="text-xl mb-4 font-medium text-ink/80 uppercase tracking-widest">{t.checkout.info}</h2><div className="grid grid-cols-2 gap-4"><input type="text" placeholder={t.checkout.fname} className="w-full px-5 py-4 border border-line rounded-xl focus:outline-none focus:border-ash bg-paper/50" /><input type="text" placeholder={t.checkout.lname} className="w-full px-5 py-4 border border-line rounded-xl focus:outline-none focus:border-ash bg-paper/50" /><input type="email" placeholder={t.checkout.email} className="col-span-2 w-full px-5 py-4 border border-line rounded-xl focus:outline-none focus:border-ash bg-paper/50" /><input type="tel" placeholder={t.checkout.phone} className="col-span-2 w-full px-5 py-4 border border-line rounded-xl focus:outline-none focus:border-ash bg-paper/50" /></div></div>
+              <div><h2 className="text-xl mb-4 font-medium text-ink/80 uppercase tracking-widest">{t.checkout.shipping}</h2><div className="grid grid-cols-2 gap-4"><input type="text" placeholder={t.checkout.address} className="col-span-2 w-full px-5 py-4 border border-line rounded-xl focus:outline-none focus:border-ash bg-paper/50" /><input type="text" placeholder={t.checkout.city} className="w-full px-5 py-4 border border-line rounded-xl focus:outline-none focus:border-ash bg-paper/50" /><input type="text" placeholder={t.checkout.zip} className="w-full px-5 py-4 border border-line rounded-xl focus:outline-none focus:border-ash bg-paper/50" /></div></div>
+              <div><h2 className="text-xl mb-4 font-medium text-ink/80 uppercase tracking-widest">{t.checkout.payment}</h2><div className="space-y-3">{['card', 'paypal', 'cod'].map(method => (<label key={method} className="flex items-center gap-4 p-5 border border-line rounded-xl cursor-pointer hover:bg-mist/50 transition-colors bg-paper/50"><input type="radio" name="payment" defaultChecked={method === 'card'} className="accent-ash w-4 h-4" /><span className="text-ink/80">{t.checkout[method]}</span></label>))}</div></div>
+            </div>
+            <div className="lg:col-span-5"><div className="bg-mist/30 p-10 rounded-2xl border border-line/50 sticky top-32"><h2 className="font-cormorant text-3xl mb-8 text-ink">{t.cart.title}</h2><div className="space-y-6 mb-8">{cart.map(item => { const prod = getProduct(item.id); if(!prod) return null; const title = prod.isBundle ? t.bundle.title : prod[lang].name.split('—')[0].trim(); return <div key={item.id} className="flex justify-between text-base"><span className="text-ink/70">{item.qty} x {title}</span><span className="text-ink font-medium">€{prod.price * item.qty}</span></div>})}</div><div className="border-t border-line/60 pt-6 space-y-4 mb-10"><div className="flex justify-between text-base text-ink/70"><span>{t.cart.subtotal}</span><span>€{cartTotal}</span></div><div className="flex justify-between text-base text-ink/70"><span>{t.cart.shipping}</span><span>{cartTotal >= 60 ? t.cart.free : '€5.00'}</span></div><div className="flex justify-between text-2xl font-cormorant pt-6 border-t border-line/60 mt-6 text-ink"><span>Total</span><span>€{cartTotal >= 60 ? cartTotal : cartTotal + 5}</span></div></div><Button className="w-full" onClick={() => { window.scrollTo(0,0); setView('success'); }}>{t.checkout.placeOrder}</Button></div></div>
+          </div>
+        );
+      };
+
+      const renderAccount = () => {
+        const handleAuth = (e) => { e.preventDefault(); if(!emailInput) return; setUser({ email: emailInput }); showToast(t.toast.login); };
+        if (user) return (<div className="max-w-3xl mx-auto px-6 py-40 text-center fade-in relative z-10 bg-paper"><div className="w-24 h-24 bg-mist/50 rounded-full mx-auto mb-10 flex items-center justify-center border border-line/50"><IconUser /></div><h1 className="font-cormorant text-5xl mb-4 text-ink">{t.account.welcome}</h1><p className="text-ash text-xl mb-16">{user.email}</p><div className="border-t border-line/60 pt-16 mb-16"><p className="text-ink/50 italic">{t.account.noOrders}</p></div><Button variant="secondary" onClick={() => setUser(null)}>{t.account.logout}</Button></div>);
+        return (<div className="max-w-md mx-auto px-6 py-40 fade-in relative z-10 bg-paper"><div className="flex justify-center gap-12 mb-12 border-b border-line/60 pb-6"><button onClick={() => setIsLoginView(true)} className={`text-2xl font-cormorant transition-colors ${isLoginView ? 'text-ink border-b-2 border-ink pb-2 -mb-[26px]' : 'text-ash'}`}>{t.account.login}</button><button onClick={() => setIsLoginView(false)} className={`text-2xl font-cormorant transition-colors ${!isLoginView ? 'text-ink border-b-2 border-ink pb-2 -mb-[26px]' : 'text-ash'}`}>{t.account.signup}</button></div><form onSubmit={handleAuth} className="space-y-6">{!isLoginView && (<div className="grid grid-cols-2 gap-6 fade-in"><input type="text" placeholder={t.checkout.fname} className="w-full px-5 py-4 border border-line rounded-xl focus:outline-none focus:border-ash bg-paper/50" /><input type="text" placeholder={t.checkout.lname} className="w-full px-5 py-4 border border-line rounded-xl focus:outline-none focus:border-ash bg-paper/50" /></div>)}<input type="email" required placeholder={t.account.email} value={emailInput} onChange={e=>setEmailInput(e.target.value)} className="w-full px-5 py-4 border border-line rounded-xl focus:outline-none focus:border-ash bg-paper/50" /><input type="password" required placeholder={t.account.pass} className="w-full px-5 py-4 border border-line rounded-xl focus:outline-none focus:border-ash bg-paper/50" /><Button type="submit" className="w-full mt-4">{isLoginView ? t.account.login : t.account.signup}</Button></form></div>);
+      };
+
+      const renderFooter = () => (
+        <footer className="border-t border-line bg-mist/20 pt-32 pb-16 px-6 relative z-20">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-16 mb-24">
+            <div className="md:col-span-1"><h2 className="wordmark text-3xl text-ink mb-6">Ombre</h2><p className="text-ink/60 text-sm leading-relaxed pr-8 font-light">{t.brandStorySnippet.body.substring(0, 110)}...</p></div>
+            {['shop', 'brand', 'help'].map(col => (<div key={col}><h3 className="font-medium mb-8 uppercase tracking-widest text-xs text-ink">{t.footer[col]}</h3><ul className="space-y-5 text-ink/60 text-sm font-light">{col === 'shop' && <>{rawProducts.map(p => <li key={p.id}><button onClick={()=>navigate('products')} className="hover:text-ink transition-colors">{p[lang].name.split('—')[0].trim()}</button></li>)}<li><button onClick={()=>navigate('products')} className="hover:text-ink transition-colors font-medium">{t.bundle.title}</button></li></>}{col === 'brand' && <><li><button onClick={()=>navigate('about')} className="hover:text-ink transition-colors">{t.hero.storyBtn}</button></li>{['Journal', 'Ingredients'].map(i => <li key={i}><button className="hover:text-ink transition-colors">{i}</button></li>)}</>}{col === 'help' && <>{['faq', 'contact', 'shipping', 'terms'].map(i => <li key={i}><button className="hover:text-ink transition-colors">{t.footer[i]}</button></li>)}</>}</ul></div>))}
+          </div>
+          <div className="max-w-7xl mx-auto border-t border-line/60 pt-10 flex flex-col md:flex-row justify-between items-center text-xs text-ash/80 tracking-widest uppercase font-medium"><p>&copy; {new Date().getFullYear()} Ombre Botanicals. All rights reserved.</p><div className="flex gap-8 mt-6 md:mt-0"><span>Instagram</span><span>Pinterest</span></div></div>
+        </footer>
+      );
+
+      return (
+        <div className="min-h-screen flex flex-col bg-paper">
+          {renderNav()}
+          {renderCartDrawer()}
+          <main className="flex-grow">
+            {view === 'home' && renderHome()}
+            {view === 'about' && renderAbout()}
+            {view === 'products' && renderProducts()}
+            {(view === 'checkout' || view === 'success') && renderCheckout()}
+            {view === 'account' && renderAccount()}
+          </main>
+          {renderFooter()}
+          {toast && <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-50"><div className="bg-ink text-paper px-8 py-4 rounded-full text-sm font-light shadow-xl flex items-center gap-3"><span className="w-2 h-2 rounded-full bg-ash"></span>{toast}</div></div>}
+        </div>
+      );
+    };
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<ErrorBoundary><App /></ErrorBoundary>);
+  </script>
+</body>
+</html>
